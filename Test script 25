@@ -1,0 +1,164 @@
+-- REAPER HUB additions
+-- HOME
+local homePage = pages.Home
+
+local welcome = label(
+    homePage,
+    "WELCOME TO REAPER HUB",
+    20,
+    C,
+    true
+)
+welcome.Size = UDim2.new(1, -20, 0, 40)
+welcome.Position = UDim2.fromOffset(12, 55)
+
+local subtitle = label(
+    homePage,
+    "The best script in the world.",
+    13,
+    white,
+    false
+)
+subtitle.Size = UDim2.new(1, -20, 0, 25)
+subtitle.Position = UDim2.fromOffset(12, 100)
+
+-- MOVEMENT PAGE
+local movementPage = pages.Movement
+
+local movementTitle = label(
+    movementPage,
+    "MOVEMENT",
+    16,
+    C,
+    true
+)
+movementTitle.Position = UDim2.fromOffset(12, 8)
+movementTitle.Size = UDim2.new(1, -24, 0, 25)
+
+-- Speed toggle and adjustment controls
+local speedEnabled = false
+local selectedSpeed = 16
+
+local speedToggle = btn(movementPage, "SPEED: OFF", 45, 36)
+
+speedToggle.MouseButton1Click:Connect(function()
+    speedEnabled = not speedEnabled
+    speedToggle.Text = speedEnabled and "SPEED: ON" or "SPEED: OFF"
+end)
+
+local speedLabel = label(
+    movementPage,
+    "SPEED ADJUSTMENT: 16",
+    12,
+    white,
+    true
+)
+speedLabel.Position = UDim2.fromOffset(12, 91)
+speedLabel.Size = UDim2.new(1, -24, 0, 22)
+
+local speedSlider = Instance.new("TextBox", movementPage)
+speedSlider.Position = UDim2.fromOffset(12, 120)
+speedSlider.Size = UDim2.new(1, -24, 0, 34)
+speedSlider.BackgroundColor3 = card
+speedSlider.TextColor3 = white
+speedSlider.Text = "16"
+speedSlider.PlaceholderText = "Enter speed"
+speedSlider.Font = Enum.Font.GothamBold
+speedSlider.TextSize = 13
+corner(speedSlider, 8)
+
+speedSlider.FocusLost:Connect(function()
+    local value = tonumber(speedSlider.Text)
+    if value then
+        selectedSpeed = math.clamp(math.floor(value), 1, 100)
+        speedSlider.Text = tostring(selectedSpeed)
+        speedLabel.Text = "SPEED ADJUSTMENT: " .. selectedSpeed
+    else
+        speedSlider.Text = tostring(selectedSpeed)
+    end
+end)
+
+-- Infinite jump toggle
+local infiniteJump = false
+
+local jumpToggle = btn(
+    movementPage,
+    "INFINITE JUMP: OFF",
+    170,
+    36
+)
+
+jumpToggle.MouseButton1Click:Connect(function()
+    infiniteJump = not infiniteJump
+    jumpToggle.Text = infiniteJump
+        and "INFINITE JUMP: ON"
+        or "INFINITE JUMP: OFF"
+end)
+
+-- SETTINGS PAGE
+local settingsPage = pages.Settings
+
+local settingsTitle = label(
+    settingsPage,
+    "GUI THEMES",
+    16,
+    C,
+    true
+)
+settingsTitle.Position = UDim2.fromOffset(12, 8)
+settingsTitle.Size = UDim2.new(1, -24, 0, 25)
+
+local themes = {
+    Red = Color3.fromRGB(245, 48, 58),
+    Pink = Color3.fromRGB(255, 80, 180),
+    Purple = Color3.fromRGB(150, 80, 255),
+    Blue = Color3.fromRGB(60, 130, 255),
+    Cyan = Color3.fromRGB(80, 220, 255),
+    Green = Color3.fromRGB(60, 210, 120),
+    Gold = Color3.fromRGB(255, 190, 50),
+    White = Color3.fromRGB(240, 240, 240)
+}
+
+local themeButtons = {}
+
+local function setTheme(name)
+    local color = themes[name]
+    if not color then return end
+
+    C = color
+
+    for _, object in ipairs(gui:GetDescendants()) do
+        if object:IsA("UIStroke") then
+            object.Color = color
+        elseif object:IsA("TextLabel") and object.TextColor3 ~= white then
+            object.TextColor3 = color
+        end
+    end
+
+    title.TextColor3 = color
+    orb.TextColor3 = color
+    welcome.TextColor3 = color
+    movementTitle.TextColor3 = color
+    settingsTitle.TextColor3 = color
+    speedLabel.TextColor3 = color
+end
+
+local index = 0
+
+for name, color in pairs(themes) do
+    index = index + 1
+
+    local themeButton = btn(
+        settingsPage,
+        name,
+        42 + (index - 1) * 25,
+        22
+    )
+
+    themeButton.BackgroundColor3 = color
+    themeButton.TextColor3 = Color3.new(0, 0, 0)
+
+    themeButton.MouseButton1Click:Connect(function()
+        setTheme(name)
+    end)
+end
